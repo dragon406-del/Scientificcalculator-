@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>Scientific Calculator</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,Helvetica,sans-serif;
+}
+
+body{
+
+background:#1b1b1b;
+display:flex;
+justify-content:center;
+align-items:center;
+min-height:100vh;
+padding:20px;
+
+}
+
+.container{
+
+display:flex;
+gap:20px;
+flex-wrap:wrap;
+
+}
+
+.calculator{
+
+width:420px;
+background:#2a2a2a;
+padding:20px;
+border-radius:20px;
+box-shadow:0 0 25px rgba(0,0,0,.6);
+
+}
+
+.display{
+
+width:100%;
+height:80px;
+background:#111;
+border:none;
+outline:none;
+color:white;
+font-size:34px;
+text-align:right;
+padding:15px;
+border-radius:10px;
+margin-bottom:20px;
+
+}
+
+.buttons{
+
+display:grid;
+grid-template-columns:repeat(5,1fr);
+gap:10px;
+
+}
+
+button{
+
+height:60px;
+border:none;
+border-radius:12px;
+font-size:18px;
+font-weight:bold;
+cursor:pointer;
+transition:.2s;
+
+}
+
+button:hover{
+
+transform:scale(1.05);
+
+}
+
+button:active{
+
+transform:scale(.95);
+
+}
+
+.number{
+
+background:#444;
+color:white;
+
+}
+
+.operator{
+
+background:#ff9800;
+color:white;
+
+}
+
+.function{
+
+background:#1976d2;
+color:white;
+
+}
+
+.equal{
+
+background:#00c853;
+color:white;
+
+}
+
+.clear{
+
+background:#d50000;
+color:white;
+
+}
+
+.memory{
+
+background:#6a1b9a;
+color:white;
+
+}
+
+.history{
+
+width:300px;
+background:#2a2a2a;
+border-radius:20px;
+padding:20px;
+color:white;
+box-shadow:0 0 25px rgba(0,0,0,.6);
+
+}
+
+.history h2{
+
+text-align:center;
+margin-bottom:15px;
+
+}
+
+#historyList{
+
+height:500px;
+overflow-y:auto;
+
+}
+
+.historyItem{
+
+padding:10px;
+margin-bottom:8px;
+background:#444;
+border-radius:10px;
+cursor:pointer;
+
+}
+
+.historyItem:hover{
+
+background:#666;
+
+}
+@media(max-width:900px){
+
+.container{
+
+flex-direction:column;
+align-items:center;
+
+}
+
+.history{
+
+width:420px;
+
+}
+
+}
+
+@media(max-width:500px){
+
+.calculator,
+.history{
+
+width:100%;
+
+}
+
+button{
+
+height:55px;
+font-size:16px;
+
+}
+
+.display{
+
+font-size:28px;
+
+}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="calculator">
+
+<input
+type="text"
+id="display"
+class="display"
+readonly>
+
+<div class="buttons">
+
+<!-- Memory -->
+
+<button class="memory" onclick="memoryClear()">MC</button>
+<button class="memory" onclick="memoryRecall()">MR</button>
+<button class="memory" onclick="memoryAdd()">M+</button>
+<button class="memory" onclick="memorySubtract()">M-</button>
+<button class="clear" onclick="clearDisplay()">C</button>
+
+<!-- Row 2 -->
+
+<button class="function" onclick="append('(')">(</button>
+<button class="function" onclick="append(')')">)</button>
+<button class="function" onclick="backspace()">⌫</button>
+<button class="operator" onclick="append('%')">%</button>
+<button class="operator" onclick="append('/')">÷</button>
+
+<!-- Row 3 -->
+
+<button class="number" onclick="append('7')">7</button>
+<button class="number" onclick="append('8')">8</button>
+<button class="number" onclick="append('9')">9</button>
+<button class="operator" onclick="append('*')">×</button>
+<button class="function" onclick="sqrt()">√</button>
+
+<!-- Row 4 -->
+
+<button class="number" onclick="append('4')">4</button>
+<button class="number" onclick="append('5')">5</button>
+<button class="number" onclick="append('6')">6</button>
+<button class="operator" onclick="append('-')">−</button>
+<button class="function" onclick="square()">x²</button>
+
+<!-- Row 5 -->
+
+<button class="number" onclick="append('1')">1</button>
+<button class="number" onclick="append('2')">2</button>
+<button class="number" onclick="append('3')">3</button>
+<button class="operator" onclick="append('+')">+</button>
+<button class="function" onclick="power()">xʸ</button>
+
+<!-- Row 6 -->
+
+<button class="number" onclick="append('0')">0</button>
+<button class="number" onclick="append('.')">.</button>
+<button class="equal" onclick="calculate()">=</button>
+<button class="function" onclick="factorial()">x!</button>
+<button class="function" onclick="inverse()">1/x</button>
+
+<!-- Row 7 -->
+
+<button class="function" onclick="sin()">sin</button>
+<button class="function" onclick="cos()">cos</button>
+<button class="function" onclick="tan()">tan</button>
+<button class="function" onclick="logValue()">log</button>
+<button class="function" onclick="ln()">ln</button>
+
+<!-- Row 8 -->
+
+<button class="function" onclick="append(Math.PI)">π</button>
+<button class="function" onclick="append(Math.E)">e</button>
+<button class="function" onclick="toggleMode()" id="modeBtn">DEG</button>
+<button class="function" onclick="append(',')">,</button>
+<button class="clear" onclick="clearHistory()">HC</button>
+
+</div>
+
+</div>
+
+<div class="history">
+
+<h2>History</h2>
+
+<div id="historyList"></div>
+
+</div>
+
+</div>
+
+<script>
+
+let display=document.getElementById("display");
+
+let memory=0;
+
+let history=[];
+
+let degreeMode=true;
+function append(value){
+
+display.value += value;
+
+}
+
+function clearDisplay(){
+
+display.value="";
+
+}
+
+function backspace(){
+
+display.value=display.value.slice(0,-1);
+
+}
+
+function calculate(){
+
+try{
+
+let expression=display.value;
+
+let result=eval(expression);
+
+addHistory(expression,result);
+
+display.value=result;
+
+}
+
+catch{
+
+display.value="Error";
+
+}
+
+}
+
+function addHistory(exp,ans){
+
+history.unshift({
+
+expression:exp,
+
+answer:ans
+
+});
+
+updateHistory();
+
+}
+
+function updateHistory(){
+
+let panel=document.getElementById("historyList");
+
+panel.innerHTML="";
+
+history.forEach(item=>{
+
+let div=document.createElement("div");
+
+div.className="historyItem";
+
+div.innerHTML=
+
+"<b>"+item.expression+
+"</b><br>= "+
+item.answer;
+
+div.onclick=function(){
+
+display.value=item.answer;
+
+};
+
+panel.appendChild(div);
+
+});
+
+}
+
+function clearHistory(){
+
+history=[];
+
+updateHistory();
+
+}
+
+/* ========= MEMORY ========= */
+
+function memoryClear(){
+
+memory=0;
+
+}
+
+function memoryRecall(){
+
+display.value+=memory;
+
+}
+
+function memoryAdd(){
+
+let value=parseFloat(display.value);
+
+if(!isNaN(value))
+
+memory+=value;
+
+}
+
+function memorySubtract(){
+
+let value=parseFloat(display.value);
+
+if(!isNaN(value))
+
+memory-=value;
+
+}
+
+/* ========= SCIENTIFIC ========= */
+
+function sqrt(){
+
+let value=parseFloat(display.value);
+
+display.value=Math.sqrt(value);
+
+}
+
+function square(){
+
+let value=parseFloat(display.value);
+
+display.value=Math.pow(value,2);
+
+}
+
+function inverse(){
+
+let value=parseFloat(display.value);
+
+display.value=1/value;
+
+}
+
+function power(){
+
+append("**");
+
+}
+
+function factorial(){
+
+let n=parseInt(display.value);
+
+if(isNaN(n)||n<0){
+
+display.value="Error";
+
+return;
+
+}
+
+let result=1;
+
+for(let i=2;i<=n;i++){
+
+result*=i;
+
+}
+
+display.value=result;
+
+}
+/* ========= TRIGONOMETRY ========= */
+
+function sin(){
+
+let value=parseFloat(display.value);
+
+if(degreeMode)
+value=value*Math.PI/180;
+
+display.value=Math.sin(value);
+
+}
+
+function cos(){
+
+let value=parseFloat(display.value);
+
+if(degreeMode)
+value=value*Math.PI/180;
+
+display.value=Math.cos(value);
+
+}
+
+function tan(){
+
+let value=parseFloat(display.value);
+
+if(degreeMode)
+value=value*Math.PI/180;
+
+display.value=Math.tan(value);
+
+}
+
+/* ========= LOG FUNCTIONS ========= */
+
+function logValue(){
+
+let value=parseFloat(display.value);
+
+display.value=Math.log10(value);
+
+}
+
+function ln(){
+
+let value=parseFloat(display.value);
+
+display.value=Math.log(value);
+
+}
+
+/* ========= DEG / RAD MODE ========= */
+
+function toggleMode(){
+
+degreeMode=!degreeMode;
+
+document.getElementById("modeBtn").innerHTML=
+degreeMode?"DEG":"RAD";
+
+}
+
+/* ========= KEYBOARD SUPPORT ========= */
+
+document.addEventListener("keydown",function(e){
+
+let key=e.key;
+
+if(
+(key>='0'&&key<='9')||
+['+','-','*','/','%','.','(',')'].includes(key)
+){
+
+append(key);
+
+}
+
+else if(key==="Enter"){
+
+e.preventDefault();
+
+calculate();
+
+}
+
+else if(key==="Backspace"){
+
+backspace();
+
+}
+
+else if(key==="Delete"){
+
+clearDisplay();
+
+}
+
+});
+
+/* ========= PREVENT TEXT SELECTION ========= */
+
+document.addEventListener("selectstart",function(e){
+
+e.preventDefault();
+
+});
+</script>
+
+</body>
+
+</html>
